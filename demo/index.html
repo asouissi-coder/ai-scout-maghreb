@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Scout Maghreb - اكتشاف المواهب الرياضية</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f1c;--surface:#111827;--surface2:#1a2235;--border:#1e293b;--text:#f1f5f9;--text2:#94a3b8;--accent:#22d3ee;--accent2:#06b6d4;--green:#10b981;--yellow:#f59e0b;--red:#ef4444;--blue:#3b82f6;--purple:#8b5cf6;--gradient:linear-gradient(135deg,#06b6d4,#3b82f6,#8b5cf6)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo','Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+.nav{background:rgba(17,24,39,0.9);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;backdrop-filter:blur(20px)}
+.nav-brand{display:flex;align-items:center;gap:0.75rem}
+.nav-logo{width:40px;height:40px;background:var(--gradient);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.nav-title{font-size:1.3rem;font-weight:800;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:0.5rem}
+.nav-links button{background:transparent;border:1px solid var(--border);color:var(--text2);padding:0.5rem 1.25rem;border-radius:10px;cursor:pointer;font-family:inherit;font-size:0.9rem;transition:all 0.2s}
+.nav-links button:hover,.nav-links button.active{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+
+.hero{text-align:center;padding:6rem 2rem 3rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-40%;left:50%;transform:translateX(-50%);width:800px;height:800px;background:radial-gradient(circle,rgba(6,182,212,0.12) 0%,rgba(59,130,246,0.06) 40%,transparent 70%);pointer-events:none}
+.hero h1{font-size:3.2rem;font-weight:800;margin-bottom:1rem;position:relative;line-height:1.3}
+.hero h1 span{background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:1.2rem;color:var(--text2);max-width:650px;margin:0 auto 2.5rem;position:relative;line-height:1.8}
+.hero-cta{display:flex;gap:1rem;justify-content:center;margin-bottom:3rem;position:relative}
+.hero-cta button{padding:0.9rem 2rem;border-radius:12px;font-family:inherit;font-size:1rem;font-weight:600;cursor:pointer;transition:all 0.3s;border:none}
+.hero-cta .primary{background:var(--gradient);color:white}
+.hero-cta .primary:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(6,182,212,0.3)}
+.hero-cta .secondary{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.hero-stats{display:flex;justify-content:center;gap:4rem;position:relative}
+.hero-stat{text-align:center}
+.hero-stat .num{font-size:2.8rem;font-weight:800;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-stat .label{color:var(--text2);font-size:0.9rem;margin-top:0.25rem}
+
+.container{max-width:1200px;margin:0 auto;padding:2rem}
+.section-title{font-size:1.5rem;font-weight:700;margin-bottom:1.5rem;display:flex;align-items:center;gap:0.75rem}
+
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin:3rem 0}
+.feature{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;text-align:center;transition:all 0.3s}
+.feature:hover{border-color:var(--accent);transform:translateY(-3px)}
+.feature .icon{font-size:2.5rem;margin-bottom:1rem}
+.feature h3{font-size:1.1rem;margin-bottom:0.5rem}
+.feature p{color:var(--text2);font-size:0.9rem;line-height:1.6}
+
+.filters{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2rem}
+.filters select,.filters input{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.65rem 1rem;border-radius:10px;font-family:inherit;font-size:0.9rem;min-width:160px}
+.filters select:focus,.filters input:focus{outline:none;border-color:var(--accent)}
+
+.players-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:1.5rem}
+.player-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.5rem;cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden}
+.player-card::before{content:'';position:absolute;top:0;right:0;width:100%;height:3px;background:var(--gradient);opacity:0;transition:opacity 0.3s}
+.player-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 8px 30px rgba(6,182,212,0.12)}
+.player-card:hover::before{opacity:1}
+.player-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem}
+.player-avatar{width:52px;height:52px;border-radius:14px;background:var(--gradient);display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:700;color:white}
+.player-info h3{font-size:1.1rem;font-weight:700}
+.player-info p{color:var(--text2);font-size:0.85rem}
+.player-score{text-align:center}
+.score-circle{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.15rem;font-weight:800;position:relative}
+.score-circle::before{content:'';position:absolute;inset:0;border-radius:50%;padding:3px;background:var(--gradient);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.score-label{font-size:0.7rem;color:var(--text2);margin-top:3px}
+.player-tags{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.tag{font-size:0.75rem;padding:0.25rem 0.65rem;border-radius:6px;background:var(--surface2);color:var(--text2)}
+.tag.position{background:rgba(34,211,238,0.1);color:var(--accent)}
+.tag.country{background:rgba(139,92,246,0.1);color:var(--purple)}
+.player-bars{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem}
+.bar-item{display:flex;align-items:center;gap:0.5rem;font-size:0.8rem}
+.bar-label{color:var(--text2);min-width:55px}
+.bar-track{flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width 1s ease}
+.bar-val{font-size:0.75rem;min-width:25px;text-align:left}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;display:flex;align-items:center;justify-content:center;padding:2rem;backdrop-filter:blur(8px)}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;max-width:720px;width:100%;max-height:88vh;overflow-y:auto;padding:2rem;position:relative}
+.modal-close{position:absolute;top:1rem;left:1rem;background:var(--surface2);border:none;color:var(--text);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:1.2rem;transition:all 0.2s}
+.modal-close:hover{background:var(--accent);color:var(--bg)}
+.modal h2{font-size:1.5rem;margin-bottom:0.5rem}
+.modal-meta{color:var(--text2);margin-bottom:1rem}
+.modal-score-big{text-align:center;margin:2rem 0;padding:2rem;background:var(--surface2);border-radius:16px}
+.modal-score-big .num{font-size:4.5rem;font-weight:800;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.modal-score-big .label{color:var(--text2);margin-top:0.5rem;font-size:1rem}
+.modal-scores{display:grid;gap:0.75rem;margin:1.5rem 0}
+.modal-bar{display:flex;align-items:center;gap:1rem}
+.modal-bar .label{min-width:120px;font-size:0.9rem;color:var(--text2)}
+.modal-bar .track{flex:1;height:10px;background:var(--surface2);border-radius:5px;overflow:hidden}
+.modal-bar .fill{height:100%;border-radius:5px;transition:width 1s ease}
+.modal-bar .val{min-width:40px;font-weight:600;text-align:left}
+.modal-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:1.5rem 0}
+.stat-box{text-align:center;background:var(--surface2);padding:1.25rem;border-radius:14px}
+.stat-box .num{font-size:1.6rem;font-weight:700}
+.stat-box .label{font-size:0.75rem;color:var(--text2);margin-top:0.25rem}
+.modal-physical{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1rem 0}
+.phys-item{text-align:center;padding:0.75rem;background:var(--surface2);border-radius:12px}
+.phys-item .val{font-size:1.1rem;font-weight:600}
+.phys-item .label{font-size:0.75rem;color:var(--text2)}
+
+.radar-container{display:flex;justify-content:center;margin:1.5rem 0}
+
+.how-it-works{margin:4rem 0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;margin-top:1.5rem}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.5rem;position:relative;text-align:center}
+.step-num{position:absolute;top:-12px;right:1.5rem;background:var(--gradient);color:white;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700}
+.step .icon{font-size:2rem;margin:0.5rem 0}
+.step h4{margin-bottom:0.5rem}
+.step p{color:var(--text2);font-size:0.85rem;line-height:1.5}
+
+.cta-section{text-align:center;padding:4rem 2rem;margin:3rem 0;background:var(--surface);border:1px solid var(--border);border-radius:20px;position:relative;overflow:hidden}
+.cta-section::before{content:'';position:absolute;top:-50%;left:50%;transform:translateX(-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(6,182,212,0.1) 0%,transparent 60%);pointer-events:none}
+.cta-section h2{font-size:2rem;margin-bottom:1rem;position:relative}
+.cta-section p{color:var(--text2);max-width:500px;margin:0 auto 2rem;position:relative}
+
+.footer{text-align:center;padding:3rem 2rem;color:var(--text2);font-size:0.85rem;border-top:1px solid var(--border);margin-top:4rem}
+
+.hidden{display:none!important}
+@media(max-width:768px){
+.hero h1{font-size:2rem}.hero-stats{gap:1.5rem;flex-wrap:wrap}.hero-stat .num{font-size:2rem}
+.players-grid{grid-template-columns:1fr}.modal-stats{grid-template-columns:repeat(2,1fr)}
+.nav{padding:0.75rem 1rem}.nav-links button{padding:0.4rem 0.75rem;font-size:0.8rem}
+.filters{flex-direction:column}.filters select,.filters input{width:100%}
+.hero-cta{flex-direction:column;align-items:center}.steps{grid-template-columns:1fr 1fr}
+.modal-physical{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+<div class="nav-brand">
+<div class="nav-logo">⚽</div>
+<span class="nav-title">AI Scout Maghreb</span>
+</div>
+<div class="nav-links">
+<button class="active" onclick="showSection('home',this)">الرئيسية</button>
+<button onclick="showSection('players',this)">اللاعبون</button>
+<button onclick="showSection('how',this)">كيف يخدم؟</button>
+</div>
+</nav>
+
+<section id="home">
+<div class="hero">
+<h1>اكتشف المواهب مع <span>الذكاء الاصطناعي</span></h1>
+<p>أول منصة ذكية لاكتشاف وتقييم المواهب الرياضية في شمال أفريقيا. نربط اللاعبين الشباب بالأندية والكشّافين عبر تحليل ذكي بالـ AI.</p>
+<div class="hero-cta">
+<button class="primary" onclick="showSection('players',document.querySelectorAll('.nav-links button')[1])">🔍 استكشف اللاعبين</button>
+<button class="secondary" onclick="showSection('how',document.querySelectorAll('.nav-links button')[2])">📖 كيف يخدم؟</button>
+</div>
+<div class="hero-stats">
+<div class="hero-stat"><div class="num">8</div><div class="label">لاعب مسجّل</div></div>
+<div class="hero-stat"><div class="num">1</div><div class="label">أكاديمية</div></div>
+<div class="hero-stat"><div class="num">3</div><div class="label">دول</div></div>
+<div class="hero-stat"><div class="num">75.6</div><div class="label">أعلى AI Score</div></div>
+</div>
+</div>
+
+<div class="container">
+<div class="features">
+<div class="feature"><div class="icon">🤖</div><h3>AI Score ذكي</h3><p>خوارزمية تقييم من 0 لـ 100 تتكيف مع كل بوست. مهاجم يتقيّم على السرعة والتسديد، وسط على التمريرات والرؤية.</p></div>
+<div class="feature"><div class="icon">📹</div><h3>تحليل الفيديو</h3><p>ارفع فيديو المباراة والـ AI يحلّل حركتك: المسافة المقطوعة، السبرنتات، مناطق النشاط في الملعب.</p></div>
+<div class="feature"><div class="icon">🌍</div><h3>جسر للعالم</h3><p>نربط لاعبي تونس والجزائر والمغرب بكشّافين من أوروبا والخليج. فرصة حقيقية بدون وسطاء.</p></div>
+<div class="feature"><div class="icon">📊</div><h3>Dashboard للأكاديميات</h3><p>لوحة تحكم كاملة لمتابعة تطور لاعبيك بالأرقام. مقارنة الأداء واتخاذ قرارات مبنية على بيانات.</p></div>
+</div>
+</div>
+</section>
+
+<section id="players" class="hidden">
+<div class="container">
+<div class="section-title">🏆 أفضل اللاعبين</div>
+<div class="filters">
+<select id="filterPosition" onchange="renderPlayers()">
+<option value="">كل المراكز</option>
+<option value="forward">مهاجم</option>
+<option value="midfielder">وسط</option>
+<option value="defender">مدافع</option>
+<option value="goalkeeper">حارس</option>
+</select>
+<select id="filterCountry" onchange="renderPlayers()">
+<option value="">كل الدول</option>
+<option value="Tunisia">🇹🇳 تونس</option>
+<option value="Algeria">🇩🇿 الجزائر</option>
+<option value="Morocco">🇲🇦 المغرب</option>
+</select>
+<select id="filterSort" onchange="renderPlayers()">
+<option value="ai_score">ترتيب بالـ AI Score</option>
+<option value="speed">ترتيب بالسرعة</option>
+<option value="goals">ترتيب بالأهداف</option>
+</select>
+</div>
+<div class="players-grid" id="playersGrid"></div>
+</div>
+</section>
+
+<section id="how" class="hidden">
+<div class="container">
+<div class="how-it-works">
+<div class="section-title">🔄 كيفاش يخدم AI Scout؟</div>
+<div class="steps">
+<div class="step"><div class="step-num">1</div><div class="icon">📝</div><h4>سجّل حسابك</h4><p>اللاعب يسجّل مجاناً ويدخل بياناته البدنية: الطول، الوزن، السرعة، البوست</p></div>
+<div class="step"><div class="step-num">2</div><div class="icon">📊</div><h4>أدخل إحصائياتك</h4><p>أضف إحصائيات آخر 10 مباريات: الأهداف، التمريرات الحاسمة، دقة التسديد</p></div>
+<div class="step"><div class="step-num">3</div><div class="icon">🤖</div><h4>احصل على AI Score</h4><p>الخوارزمية تحسب درجتك من 0-100 حسب بوستك. كل مركز عنده معايير مختلفة</p></div>
+<div class="step"><div class="step-num">4</div><div class="icon">🔍</div><h4>يلقاك الكشّاف</h4><p>كشّافين الأندية يبحثوا بمعايير محددة ويلقاو ملفك. يتواصلوا معاك مباشرة</p></div>
+</div>
+</div>
+
+<div class="section-title" style="margin-top:3rem">🎯 مثال عملي: كيفاش يتحسب الـ AI Score</div>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-top:1rem">
+<p style="margin-bottom:1.5rem;color:var(--text2)">لاعب مهاجم عمره 17 سنة من أكاديمية الترجي:</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem">
+<div class="phys-item"><div class="val">178 cm</div><div class="label">الطول</div></div>
+<div class="phys-item"><div class="val">72 kg</div><div class="label">الوزن</div></div>
+<div class="phys-item"><div class="val">30.5 km/h</div><div class="label">السرعة القصوى</div></div>
+<div class="phys-item"><div class="val">7 ⚽</div><div class="label">أهداف / 10 مباريات</div></div>
+<div class="phys-item"><div class="val">65%</div><div class="label">دقة التسديد</div></div>
+<div class="phys-item"><div class="val">3 🎯</div><div class="label">تمريرات حاسمة</div></div>
+</div>
+<table style="width:100%;border-collapse:collapse;font-size:0.9rem">
+<thead><tr style="border-bottom:2px solid var(--border)"><th style="text-align:right;padding:0.75rem;color:var(--text2)">المعيار</th><th style="padding:0.75rem;color:var(--text2)">الوزن</th><th style="padding:0.75rem;color:var(--text2)">الدرجة</th><th style="text-align:left;padding:0.75rem;color:var(--text2)">التفسير</th></tr></thead>
+<tbody>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:0.75rem">⚡ السرعة</td><td style="padding:0.75rem;text-align:center">25%</td><td style="padding:0.75rem;text-align:center;color:var(--accent)">73</td><td style="padding:0.75rem;text-align:left">30.5 km/h ممتازة لسنّه</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:0.75rem">🎯 التسديد</td><td style="padding:0.75rem;text-align:center">25%</td><td style="padding:0.75rem;text-align:center;color:var(--accent)">68</td><td style="padding:0.75rem;text-align:left">65% دقة + 7 أهداف</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:0.75rem">📍 التمركز</td><td style="padding:0.75rem;text-align:center">20%</td><td style="padding:0.75rem;text-align:center;color:var(--yellow)">75</td><td style="padding:0.75rem;text-align:left">حركة جيدة لكن يحتاج تنويع</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:0.75rem">💪 اللياقة</td><td style="padding:0.75rem;text-align:center">15%</td><td style="padding:0.75rem;text-align:center;color:var(--green)">92</td><td style="padding:0.75rem;text-align:left">BMI ممتاز + تحمّل عالي</td></tr>
+<tr><td style="padding:0.75rem">🔄 التمرير</td><td style="padding:0.75rem;text-align:center">15%</td><td style="padding:0.75rem;text-align:center;color:var(--yellow)">28</td><td style="padding:0.75rem;text-align:left">3 حاسمة مقبول</td></tr>
+</tbody>
+</table>
+<div style="text-align:center;margin-top:1.5rem;padding:1.5rem;background:var(--surface2);border-radius:12px">
+<div style="font-size:3rem;font-weight:800;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent">68.3</div>
+<div style="color:var(--text2)">AI Score — موهبة واعدة مع مجال للتطور</div>
+</div>
+</div>
+
+<div class="cta-section" style="margin-top:3rem">
+<h2>جاهز تبدأ؟</h2>
+<p>سجّل اليوم وخلّي الـ AI يساعدك توصل لأحلامك الرياضية</p>
+<button class="primary" style="padding:1rem 3rem;border-radius:12px;font-family:inherit;font-size:1.1rem;font-weight:600;cursor:pointer;border:none;background:var(--gradient);color:white" onclick="showSection('players',document.querySelectorAll('.nav-links button')[1])">🚀 استكشف المنصة</button>
+</div>
+</div>
+</section>
+
+<div class="modal-overlay hidden" id="playerModal" onclick="if(event.target===this)closeModal()">
+<div class="modal" id="playerModalContent"></div>
+</div>
+
+<footer class="footer">
+<p style="font-size:1rem;margin-bottom:0.5rem"><strong>AI Scout Maghreb</strong></p>
+<p>أول منصة ذكية لاكتشاف المواهب الرياضية في شمال أفريقيا</p>
+<p style="margin-top:0.75rem">صنع بـ ❤️ في تونس 🇹🇳 — 2024</p>
+</footer>
+
+<script>
+const PLAYERS=[
+{id:1,full_name:"Karim Bouazizi",city:"Gabes",country:"Tunisia",position:"forward",height_cm:170,weight_kg:65,max_speed_kmh:32.0,goals:12,assists:4,shot_accuracy:72,matches_played:10,ai_score:75.6,speed_score:78,shooting_score:89,positioning_score:80,fitness_score:85,passing_score:34,academy_name:"Academie Esperance de Tunis",date_of_birth:"2008-05-20"},
+{id:2,full_name:"Walid Hamdi",city:"Alger",country:"Algeria",position:"forward",height_cm:182,weight_kg:76,max_speed_kmh:31.0,goals:9,assists:5,shot_accuracy:68,matches_played:10,ai_score:73.1,speed_score:74,shooting_score:81,positioning_score:72,fitness_score:90,passing_score:42,academy_name:null,date_of_birth:"2006-09-30"},
+{id:3,full_name:"Youssef Trabelsi",city:"Sfax",country:"Tunisia",position:"midfielder",height_cm:175,weight_kg:68,max_speed_kmh:28.0,goals:2,assists:8,shot_accuracy:45,matches_played:12,ai_score:71.4,speed_score:65,shooting_score:28,positioning_score:82,fitness_score:98,passing_score:62,academy_name:"Academie Esperance de Tunis",date_of_birth:"2006-08-22"},
+{id:4,full_name:"Amine Gharbi",city:"Nabeul",country:"Tunisia",position:"midfielder",height_cm:173,weight_kg:69,max_speed_kmh:29.0,goals:4,assists:6,shot_accuracy:55,matches_played:10,ai_score:71.2,speed_score:67,shooting_score:46,positioning_score:78,fitness_score:100,passing_score:57,academy_name:"Academie Esperance de Tunis",date_of_birth:"2007-07-12"},
+{id:5,full_name:"Ahmed Ben Salah",city:"Tunis",country:"Tunisia",position:"forward",height_cm:178,weight_kg:72,max_speed_kmh:30.5,goals:7,assists:3,shot_accuracy:65,matches_played:10,ai_score:68.3,speed_score:73,shooting_score:68,positioning_score:75,fitness_score:92,passing_score:28,academy_name:"Academie Esperance de Tunis",date_of_birth:"2007-03-15"},
+{id:6,full_name:"Rachid Amrani",city:"Casablanca",country:"Morocco",position:"defender",height_cm:183,weight_kg:78,max_speed_kmh:28.5,goals:2,assists:1,shot_accuracy:40,matches_played:10,ai_score:64.7,speed_score:66,shooting_score:28,positioning_score:76,fitness_score:96,passing_score:16,academy_name:null,date_of_birth:"2007-04-18"},
+{id:7,full_name:"Omar Chaabane",city:"Sousse",country:"Tunisia",position:"defender",height_cm:185,weight_kg:80,max_speed_kmh:27.0,goals:1,assists:2,shot_accuracy:30,matches_played:10,ai_score:62.0,speed_score:56,shooting_score:18,positioning_score:70,fitness_score:95,passing_score:25,academy_name:"Academie Esperance de Tunis",date_of_birth:"2007-01-10"},
+{id:8,full_name:"Mehdi Jaziri",city:"Bizerte",country:"Tunisia",position:"goalkeeper",height_cm:190,weight_kg:83,max_speed_kmh:22.0,goals:0,assists:0,shot_accuracy:0,matches_played:10,ai_score:59.0,speed_score:40,shooting_score:0,positioning_score:88,fitness_score:88,passing_score:8,academy_name:"Academie Esperance de Tunis",date_of_birth:"2006-11-05"}
+];
+const POS_AR={forward:'مهاجم',midfielder:'وسط',defender:'مدافع',goalkeeper:'حارس'};
+const FLAG={Tunisia:'🇹🇳',Algeria:'🇩🇿',Morocco:'🇲🇦',Libya:'🇱🇾'};
+function sc(s){return s>=80?'var(--green)':s>=65?'var(--accent)':s>=50?'var(--yellow)':'var(--red)'}
+function sl(s){return s>=85?'موهبة استثنائية':s>=75?'موهبة واعدة':s>=65?'جيد جداً':s>=50?'جيد':'يحتاج تطوير'}
+function age(dob){const b=new Date(dob),t=new Date();let a=t.getFullYear()-b.getFullYear();if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))a--;return a}
+
+function renderPlayers(){
+const g=document.getElementById('playersGrid');
+let list=[...PLAYERS];
+const pos=document.getElementById('filterPosition').value;
+const co=document.getElementById('filterCountry').value;
+const sort=document.getElementById('filterSort').value;
+if(pos)list=list.filter(p=>p.position===pos);
+if(co)list=list.filter(p=>p.country===co);
+if(sort==='speed')list.sort((a,b)=>b.max_speed_kmh-a.max_speed_kmh);
+else if(sort==='goals')list.sort((a,b)=>b.goals-a.goals);
+else list.sort((a,b)=>b.ai_score-a.ai_score);
+
+if(!list.length){g.innerHTML='<div style="text-align:center;padding:3rem;color:var(--text2)">لا توجد نتائج</div>';return}
+
+g.innerHTML=list.map((p,i)=>`
+<div class="player-card" onclick="showPlayer(${p.id})" style="animation:fadeIn 0.4s ease ${i*0.08}s both">
+<div class="player-card-header">
+<div style="display:flex;gap:1rem;align-items:center">
+<div class="player-avatar">${p.full_name.split(' ').map(w=>w[0]).join('')}</div>
+<div class="player-info"><h3>${p.full_name}</h3><p>${p.academy_name||p.city} · ${age(p.date_of_birth)} سنة</p></div>
+</div>
+<div class="player-score"><div class="score-circle" style="color:${sc(p.ai_score)}">${Math.round(p.ai_score)}</div><div class="score-label">AI Score</div></div>
+</div>
+<div class="player-tags">
+<span class="tag position">${POS_AR[p.position]||p.position}</span>
+<span class="tag country">${FLAG[p.country]||''} ${p.country}</span>
+${p.max_speed_kmh?`<span class="tag">⚡ ${p.max_speed_kmh} km/h</span>`:''}
+${p.goals?`<span class="tag">⚽ ${p.goals} أهداف</span>`:''}
+</div>
+<div class="player-bars">
+${mb('السرعة',p.speed_score)}${mb('التسديد',p.shooting_score)}${mb('التمركز',p.positioning_score)}${mb('اللياقة',p.fitness_score)}
+</div>
+</div>`).join('');
+}
+
+function mb(l,v){return`<div class="bar-item"><span class="bar-label">${l}</span><div class="bar-track"><div class="bar-fill" style="width:${v}%;background:${sc(v)}"></div></div><span class="bar-val">${Math.round(v)}</span></div>`}
+function mmb(l,v){return`<div class="modal-bar"><span class="label">${l}</span><div class="track"><div class="fill" style="width:${v}%;background:${sc(v)}"></div></div><span class="val" style="color:${sc(v)}">${Math.round(v)}</span></div>`}
+
+function showPlayer(id){
+const p=PLAYERS.find(x=>x.id===id);if(!p)return;
+const m=document.getElementById('playerModal');
+const c=document.getElementById('playerModalContent');
+m.classList.remove('hidden');
+c.innerHTML=`
+<button class="modal-close" onclick="closeModal()">✕</button>
+<div style="display:flex;gap:1rem;align-items:center;margin-bottom:1rem">
+<div class="player-avatar" style="width:68px;height:68px;font-size:1.5rem">${p.full_name.split(' ').map(w=>w[0]).join('')}</div>
+<div><h2>${p.full_name}</h2><div class="modal-meta">${POS_AR[p.position]} · ${FLAG[p.country]} ${p.country} · ${p.city} · ${age(p.date_of_birth)} سنة</div></div>
+</div>
+<div class="modal-score-big"><div class="num">${Math.round(p.ai_score)}</div><div class="label">AI Score — ${sl(p.ai_score)}</div></div>
+<div class="radar-container"><canvas id="radarCanvas" width="280" height="280"></canvas></div>
+<div class="modal-scores">
+${mmb('⚡ السرعة والتسارع',p.speed_score)}
+${mmb('🎯 التسديد والدقة',p.shooting_score)}
+${mmb('📍 التمركز في الملعب',p.positioning_score)}
+${mmb('💪 اللياقة البدنية',p.fitness_score)}
+${mmb('🔄 التمريرات',p.passing_score)}
+</div>
+<div style="font-size:1.1rem;font-weight:700;margin:1.5rem 0 1rem;display:flex;align-items:center;gap:0.5rem">📊 الإحصائيات</div>
+<div class="modal-stats">
+<div class="stat-box"><div class="num" style="color:var(--accent)">${p.goals}</div><div class="label">أهداف</div></div>
+<div class="stat-box"><div class="num" style="color:var(--green)">${p.assists}</div><div class="label">تمريرات حاسمة</div></div>
+<div class="stat-box"><div class="num" style="color:var(--yellow)">${p.shot_accuracy}%</div><div class="label">دقة التسديد</div></div>
+<div class="stat-box"><div class="num" style="color:var(--blue)">${p.matches_played}</div><div class="label">مباريات</div></div>
+</div>
+<div style="font-size:1.1rem;font-weight:700;margin:1.5rem 0 1rem;display:flex;align-items:center;gap:0.5rem">🏃 البيانات البدنية</div>
+<div class="modal-physical">
+${p.height_cm?`<div class="phys-item"><div class="val">${p.height_cm} cm</div><div class="label">الطول</div></div>`:''}
+${p.weight_kg?`<div class="phys-item"><div class="val">${p.weight_kg} kg</div><div class="label">الوزن</div></div>`:''}
+${p.max_speed_kmh?`<div class="phys-item"><div class="val">${p.max_speed_kmh} km/h</div><div class="label">السرعة القصوى</div></div>`:''}
+</div>
+${p.academy_name?`<div style="margin-top:1.5rem;padding:1rem;background:var(--surface2);border-radius:12px"><strong>🏫 الأكاديمية:</strong> ${p.academy_name}</div>`:''}
+`;
+setTimeout(()=>drawRadar(p),100);
+}
+
+function drawRadar(p){
+const canvas=document.getElementById('radarCanvas');if(!canvas)return;
+const ctx=canvas.getContext('2d');
+const cx=140,cy=140,r=110;
+const labels=['السرعة','التسديد','التمركز','اللياقة','التمرير'];
+const values=[p.speed_score,p.shooting_score,p.positioning_score,p.fitness_score,p.passing_score];
+const n=5;
+ctx.clearRect(0,0,280,280);
+// Grid
+for(let ring=1;ring<=4;ring++){
+ctx.beginPath();
+for(let i=0;i<=n;i++){
+const angle=Math.PI*2*i/n-Math.PI/2;
+const rr=r*ring/4;
+const x=cx+Math.cos(angle)*rr;
+const y=cy+Math.sin(angle)*rr;
+i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+}
+ctx.strokeStyle='rgba(148,163,184,0.15)';ctx.stroke();
+}
+// Axes
+for(let i=0;i<n;i++){
+const angle=Math.PI*2*i/n-Math.PI/2;
+ctx.beginPath();ctx.moveTo(cx,cy);
+ctx.lineTo(cx+Math.cos(angle)*r,cy+Math.sin(angle)*r);
+ctx.strokeStyle='rgba(148,163,184,0.2)';ctx.stroke();
+// Labels
+const lx=cx+Math.cos(angle)*(r+22);
+const ly=cy+Math.sin(angle)*(r+18);
+ctx.fillStyle='#94a3b8';ctx.font='12px Cairo';ctx.textAlign='center';ctx.textBaseline='middle';
+ctx.fillText(labels[i],lx,ly);
+}
+// Data
+ctx.beginPath();
+for(let i=0;i<=n;i++){
+const idx=i%n;
+const angle=Math.PI*2*idx/n-Math.PI/2;
+const v=r*values[idx]/100;
+const x=cx+Math.cos(angle)*v;
+const y=cy+Math.sin(angle)*v;
+i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+}
+ctx.fillStyle='rgba(6,182,212,0.2)';ctx.fill();
+ctx.strokeStyle='#06b6d4';ctx.lineWidth=2;ctx.stroke();
+// Dots
+for(let i=0;i<n;i++){
+const angle=Math.PI*2*i/n-Math.PI/2;
+const v=r*values[i]/100;
+ctx.beginPath();
+ctx.arc(cx+Math.cos(angle)*v,cy+Math.sin(angle)*v,4,0,Math.PI*2);
+ctx.fillStyle='#22d3ee';ctx.fill();
+}
+}
+
+function closeModal(){document.getElementById('playerModal').classList.add('hidden')}
+
+function showSection(id,btn){
+['home','players','how'].forEach(s=>document.getElementById(s).classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('.nav-links button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+window.scrollTo({top:0,behavior:'smooth'});
+if(id==='players')renderPlayers();
+}
+
+// Fade in animation
+const style=document.createElement('style');
+style.textContent='@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}';
+document.head.appendChild(style);
+
+renderPlayers();
+</script>
+</body>
+</html>
