@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Scout Maghreb - اكتشاف المواهب الرياضية</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0f1c;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --border: #1e293b;
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --accent: #22d3ee;
+  --accent2: #06b6d4;
+  --green: #10b981;
+  --yellow: #f59e0b;
+  --red: #ef4444;
+  --blue: #3b82f6;
+  --purple: #8b5cf6;
+  --gradient: linear-gradient(135deg, #06b6d4, #3b82f6, #8b5cf6);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: 'Cairo', 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+a { color: var(--accent); text-decoration: none; }
+
+/* Nav */
+.nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(20px); }
+.nav-brand { display: flex; align-items: center; gap: 0.75rem; }
+.nav-logo { width: 36px; height: 36px; background: var(--gradient); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.nav-title { font-size: 1.25rem; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nav-links { display: flex; gap: 0.5rem; }
+.nav-links button { background: transparent; border: 1px solid var(--border); color: var(--text2); padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 0.9rem; transition: all 0.2s; }
+.nav-links button:hover, .nav-links button.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+/* Hero */
+.hero { text-align: center; padding: 5rem 2rem 3rem; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle at 50% 50%, rgba(6,182,212,0.08) 0%, transparent 50%); }
+.hero h1 { font-size: 3rem; font-weight: 800; margin-bottom: 1rem; position: relative; }
+.hero h1 span { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.hero p { font-size: 1.25rem; color: var(--text2); max-width: 600px; margin: 0 auto 2rem; position: relative; }
+.hero-stats { display: flex; justify-content: center; gap: 3rem; margin-top: 2rem; position: relative; }
+.hero-stat { text-align: center; }
+.hero-stat .num { font-size: 2.5rem; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.hero-stat .label { color: var(--text2); font-size: 0.9rem; }
+
+/* Container */
+.container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+/* Filters */
+.filters { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.filters select, .filters input { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 0.6rem 1rem; border-radius: 10px; font-family: inherit; font-size: 0.9rem; min-width: 150px; }
+.filters select:focus, .filters input:focus { outline: none; border-color: var(--accent); }
+
+/* Player Cards */
+.players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.5rem; }
+.player-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden; }
+.player-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(6,182,212,0.15); }
+.player-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+.player-avatar { width: 50px; height: 50px; border-radius: 12px; background: var(--gradient); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 700; color: white; }
+.player-info h3 { font-size: 1.1rem; font-weight: 700; }
+.player-info p { color: var(--text2); font-size: 0.85rem; }
+.player-score { text-align: center; }
+.score-circle { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 800; position: relative; }
+.score-circle::before { content: ''; position: absolute; inset: 0; border-radius: 50%; padding: 3px; background: var(--gradient); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.score-label { font-size: 0.7rem; color: var(--text2); margin-top: 2px; }
+.player-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.tag { font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 6px; background: var(--surface2); color: var(--text2); }
+.tag.position { background: rgba(34,211,238,0.1); color: var(--accent); }
+.tag.country { background: rgba(139,92,246,0.1); color: var(--purple); }
+.player-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.bar-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; }
+.bar-label { color: var(--text2); min-width: 55px; }
+.bar-track { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+.bar-val { font-size: 0.75rem; min-width: 25px; text-align: left; }
+
+/* Player Detail Modal */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 2rem; backdrop-filter: blur(5px); }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; max-width: 700px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 2rem; position: relative; }
+.modal-close { position: absolute; top: 1rem; left: 1rem; background: var(--surface2); border: none; color: var(--text); width: 36px; height: 36px; border-radius: 10px; cursor: pointer; font-size: 1.2rem; }
+.modal h2 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+.modal-meta { color: var(--text2); margin-bottom: 1.5rem; }
+.modal-score-big { text-align: center; margin: 2rem 0; }
+.modal-score-big .num { font-size: 4rem; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.modal-score-big .label { color: var(--text2); }
+.modal-scores { display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin: 1.5rem 0; }
+.modal-bar { display: flex; align-items: center; gap: 1rem; }
+.modal-bar .label { min-width: 100px; font-size: 0.9rem; color: var(--text2); }
+.modal-bar .track { flex: 1; height: 10px; background: var(--surface2); border-radius: 5px; overflow: hidden; }
+.modal-bar .fill { height: 100%; border-radius: 5px; }
+.modal-bar .val { min-width: 40px; font-weight: 600; text-align: left; }
+.modal-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1.5rem 0; }
+.stat-box { text-align: center; background: var(--surface2); padding: 1rem; border-radius: 12px; }
+.stat-box .num { font-size: 1.5rem; font-weight: 700; }
+.stat-box .label { font-size: 0.75rem; color: var(--text2); }
+.modal-physical { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1rem 0; }
+.phys-item { text-align: center; padding: 0.75rem; background: var(--surface2); border-radius: 10px; }
+.phys-item .val { font-size: 1.1rem; font-weight: 600; }
+.phys-item .label { font-size: 0.75rem; color: var(--text2); }
+
+/* Auth */
+.auth-modal { max-width: 420px; }
+.auth-modal h2 { text-align: center; margin-bottom: 1.5rem; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; margin-bottom: 0.4rem; font-size: 0.9rem; color: var(--text2); }
+.form-group input, .form-group select { width: 100%; background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 0.7rem 1rem; border-radius: 10px; font-family: inherit; font-size: 0.95rem; }
+.form-group input:focus, .form-group select:focus { outline: none; border-color: var(--accent); }
+.btn { width: 100%; padding: 0.8rem; border: none; border-radius: 10px; font-family: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.btn-primary { background: var(--gradient); color: white; }
+.btn-primary:hover { opacity: 0.9; transform: scale(1.01); }
+.btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.auth-switch { text-align: center; margin-top: 1rem; color: var(--text2); font-size: 0.9rem; }
+.auth-switch a { cursor: pointer; }
+
+/* Section titles */
+.section-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; }
+
+/* Footer */
+.footer { text-align: center; padding: 3rem 2rem; color: var(--text2); font-size: 0.85rem; border-top: 1px solid var(--border); margin-top: 4rem; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .hero h1 { font-size: 2rem; }
+  .hero-stats { gap: 1.5rem; }
+  .hero-stat .num { font-size: 1.8rem; }
+  .players-grid { grid-template-columns: 1fr; }
+  .modal-stats { grid-template-columns: repeat(2, 1fr); }
+  .nav { padding: 0.75rem 1rem; }
+  .nav-links button { padding: 0.4rem 0.75rem; font-size: 0.8rem; }
+  .filters { flex-direction: column; }
+  .filters select, .filters input { width: 100%; }
+}
+
+.hidden { display: none !important; }
+.loading { text-align: center; padding: 3rem; color: var(--text2); }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">⚽</div>
+    <span class="nav-title">AI Scout Maghreb</span>
+  </div>
+  <div class="nav-links">
+    <button class="active" onclick="showPage('home')">الرئيسية</button>
+    <button onclick="showPage('players')">اللاعبون</button>
+    <button id="authBtn" onclick="showAuth()">تسجيل الدخول</button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="heroSection">
+  <h1>اكتشف المواهب مع <span>الذكاء الاصطناعي</span></h1>
+  <p>أول منصة ذكية لاكتشاف وتقييم المواهب الرياضية في شمال أفريقيا. نربط اللاعبين الشباب بالأندية والكشّافين.</p>
+  <div class="hero-stats" id="heroStats">
+    <div class="hero-stat"><div class="num" id="statPlayers">-</div><div class="label">لاعب مسجّل</div></div>
+    <div class="hero-stat"><div class="num" id="statAcademies">-</div><div class="label">أكاديمية</div></div>
+    <div class="hero-stat"><div class="num" id="statCountries">-</div><div class="label">دولة</div></div>
+    <div class="hero-stat"><div class="num" id="statTopScore">-</div><div class="label">أعلى AI Score</div></div>
+  </div>
+</section>
+
+<!-- Players Section -->
+<section class="container" id="playersSection">
+  <div class="section-title">🏆 أفضل اللاعبين</div>
+
+  <div class="filters">
+    <select id="filterPosition" onchange="loadPlayers()">
+      <option value="">كل المراكز</option>
+      <option value="forward">مهاجم</option>
+      <option value="midfielder">وسط</option>
+      <option value="defender">مدافع</option>
+      <option value="goalkeeper">حارس</option>
+    </select>
+    <select id="filterCountry" onchange="loadPlayers()">
+      <option value="">كل الدول</option>
+      <option value="Tunisia">تونس</option>
+      <option value="Algeria">الجزائر</option>
+      <option value="Morocco">المغرب</option>
+      <option value="Libya">ليبيا</option>
+    </select>
+    <select id="filterSort" onchange="loadPlayers()">
+      <option value="ai_score">ترتيب بالـ AI Score</option>
+      <option value="speed">ترتيب بالسرعة</option>
+      <option value="goals">ترتيب بالأهداف</option>
+    </select>
+    <input type="number" id="filterMinScore" placeholder="الحد الأدنى للـ Score" min="0" max="100" onchange="loadPlayers()">
+  </div>
+
+  <div class="players-grid" id="playersGrid">
+    <div class="loading">جاري التحميل...</div>
+  </div>
+</section>
+
+<!-- Player Detail Modal -->
+<div class="modal-overlay hidden" id="playerModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="playerModalContent"></div>
+</div>
+
+<!-- Auth Modal -->
+<div class="modal-overlay hidden" id="authModal" onclick="if(event.target===this)closeAuth()">
+  <div class="modal auth-modal" id="authModalContent"></div>
+</div>
+
+<footer class="footer">
+  <p>AI Scout Maghreb &copy; 2024 — منصة اكتشاف المواهب الرياضية بالذكاء الاصطناعي</p>
+  <p style="margin-top:0.5rem">صنع بـ ❤️ في تونس</p>
+</footer>
+
+<script>
+const API = window.location.origin + '/api';
+let currentUser = null;
+let token = localStorage.getItem('token');
+
+const POSITION_AR = { forward: 'مهاجم', midfielder: 'وسط', defender: 'مدافع', goalkeeper: 'حارس' };
+const COUNTRY_FLAG = { Tunisia: '🇹🇳', Algeria: '🇩🇿', Morocco: '🇲🇦', Libya: '🇱🇾' };
+
+function getScoreColor(score) {
+  if (score >= 80) return 'var(--green)';
+  if (score >= 65) return 'var(--accent)';
+  if (score >= 50) return 'var(--yellow)';
+  return 'var(--red)';
+}
+
+function getScoreLabel(score) {
+  if (score >= 85) return 'موهبة استثنائية';
+  if (score >= 75) return 'موهبة واعدة';
+  if (score >= 65) return 'جيد جداً';
+  if (score >= 50) return 'جيد';
+  return 'يحتاج تطوير';
+}
+
+// Load stats
+async function loadStats() {
+  try {
+    const r = await fetch(API + '/stats');
+    const d = await r.json();
+    document.getElementById('statPlayers').textContent = d.total_players;
+    document.getElementById('statAcademies').textContent = d.total_academies;
+    document.getElementById('statCountries').textContent = d.countries;
+    document.getElementById('statTopScore').textContent = d.top_score;
+  } catch(e) { console.error(e); }
+}
+
+// Load players
+async function loadPlayers() {
+  const grid = document.getElementById('playersGrid');
+  grid.innerHTML = '<div class="loading">جاري التحميل...</div>';
+
+  const params = new URLSearchParams();
+  const pos = document.getElementById('filterPosition').value;
+  const country = document.getElementById('filterCountry').value;
+  const sort = document.getElementById('filterSort').value;
+  const minScore = document.getElementById('filterMinScore').value;
+
+  if (pos) params.set('position', pos);
+  if (country) params.set('country', country);
+  if (sort) params.set('sort_by', sort);
+  if (minScore) params.set('min_score', minScore);
+
+  try {
+    const r = await fetch(API + '/players?' + params);
+    const players = await r.json();
+
+    if (players.length === 0) {
+      grid.innerHTML = '<div class="loading">لا توجد نتائج</div>';
+      return;
+    }
+
+    grid.innerHTML = players.map(p => `
+      <div class="player-card" onclick="showPlayer(${p.id})">
+        <div class="player-card-header">
+          <div style="display:flex;gap:1rem;align-items:center">
+            <div class="player-avatar">${p.full_name ? p.full_name.split(' ').map(w=>w[0]).join('') : '?'}</div>
+            <div class="player-info">
+              <h3>${p.full_name || 'Unknown'}</h3>
+              <p>${p.academy_name || p.city || ''}</p>
+            </div>
+          </div>
+          <div class="player-score">
+            <div class="score-circle" style="color:${getScoreColor(p.ai_score)}">${Math.round(p.ai_score)}</div>
+            <div class="score-label">AI Score</div>
+          </div>
+        </div>
+        <div class="player-tags">
+          <span class="tag position">${POSITION_AR[p.position] || p.position || '-'}</span>
+          <span class="tag country">${COUNTRY_FLAG[p.country] || ''} ${p.country || ''}</span>
+          ${p.max_speed_kmh ? `<span class="tag">⚡ ${p.max_speed_kmh} km/h</span>` : ''}
+          ${p.goals ? `<span class="tag">⚽ ${p.goals} أهداف</span>` : ''}
+        </div>
+        <div class="player-bars">
+          ${renderMiniBar('السرعة', p.speed_score)}
+          ${renderMiniBar('التسديد', p.shooting_score)}
+          ${renderMiniBar('التمركز', p.positioning_score)}
+          ${renderMiniBar('اللياقة', p.fitness_score)}
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {
+    grid.innerHTML = '<div class="loading">خطأ في التحميل</div>';
+    console.error(e);
+  }
+}
+
+function renderMiniBar(label, value) {
+  return `
+    <div class="bar-item">
+      <span class="bar-label">${label}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${value}%;background:${getScoreColor(value)}"></div></div>
+      <span class="bar-val">${Math.round(value)}</span>
+    </div>`;
+}
+
+// Player Detail
+async function showPlayer(id) {
+  const modal = document.getElementById('playerModal');
+  const content = document.getElementById('playerModalContent');
+  modal.classList.remove('hidden');
+
+  try {
+    const r = await fetch(API + '/players/' + id);
+    const p = await r.json();
+
+    content.innerHTML = `
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div style="display:flex;gap:1rem;align-items:center;margin-bottom:1rem">
+        <div class="player-avatar" style="width:64px;height:64px;font-size:1.5rem">${p.full_name ? p.full_name.split(' ').map(w=>w[0]).join('') : '?'}</div>
+        <div>
+          <h2>${p.full_name}</h2>
+          <div class="modal-meta">${POSITION_AR[p.position] || p.position} · ${COUNTRY_FLAG[p.country] || ''} ${p.country} · ${p.city || ''}</div>
+        </div>
+      </div>
+
+      <div class="modal-score-big">
+        <div class="num">${Math.round(p.ai_score)}</div>
+        <div class="label">AI Score — ${getScoreLabel(p.ai_score)}</div>
+      </div>
+
+      <div class="modal-scores">
+        ${renderModalBar('السرعة والتسارع', p.speed_score)}
+        ${renderModalBar('التسديد والدقة', p.shooting_score)}
+        ${renderModalBar('التمركز في الملعب', p.positioning_score)}
+        ${renderModalBar('اللياقة البدنية', p.fitness_score)}
+        ${renderModalBar('التمريرات', p.passing_score)}
+      </div>
+
+      <div class="section-title" style="font-size:1.1rem;margin-top:1.5rem">📊 الإحصائيات</div>
+      <div class="modal-stats">
+        <div class="stat-box"><div class="num" style="color:var(--accent)">${p.goals}</div><div class="label">أهداف</div></div>
+        <div class="stat-box"><div class="num" style="color:var(--green)">${p.assists}</div><div class="label">تمريرات حاسمة</div></div>
+        <div class="stat-box"><div class="num" style="color:var(--yellow)">${p.shot_accuracy}%</div><div class="label">دقة التسديد</div></div>
+        <div class="stat-box"><div class="num" style="color:var(--blue)">${p.matches_played}</div><div class="label">مباريات</div></div>
+      </div>
+
+      <div class="section-title" style="font-size:1.1rem;margin-top:1.5rem">🏃 البيانات البدنية</div>
+      <div class="modal-physical">
+        ${p.height_cm ? `<div class="phys-item"><div class="val">${p.height_cm} cm</div><div class="label">الطول</div></div>` : ''}
+        ${p.weight_kg ? `<div class="phys-item"><div class="val">${p.weight_kg} kg</div><div class="label">الوزن</div></div>` : ''}
+        ${p.max_speed_kmh ? `<div class="phys-item"><div class="val">${p.max_speed_kmh} km/h</div><div class="label">السرعة القصوى</div></div>` : ''}
+      </div>
+
+      ${p.academy_name ? `<div style="margin-top:1.5rem;padding:1rem;background:var(--surface2);border-radius:12px"><strong>🏫 الأكاديمية:</strong> ${p.academy_name}</div>` : ''}
+    `;
+  } catch(e) {
+    content.innerHTML = '<p>خطأ في التحميل</p>';
+  }
+}
+
+function renderModalBar(label, value) {
+  return `
+    <div class="modal-bar">
+      <span class="label">${label}</span>
+      <div class="track"><div class="fill" style="width:${value}%;background:${getScoreColor(value)}"></div></div>
+      <span class="val" style="color:${getScoreColor(value)}">${Math.round(value)}</span>
+    </div>`;
+}
+
+function closeModal() { document.getElementById('playerModal').classList.add('hidden'); }
+
+// Auth
+function showAuth(mode = 'login') {
+  const modal = document.getElementById('authModal');
+  const content = document.getElementById('authModalContent');
+  modal.classList.remove('hidden');
+
+  if (currentUser) {
+    content.innerHTML = `
+      <button class="modal-close" onclick="closeAuth()">✕</button>
+      <h2>مرحباً ${currentUser.full_name}</h2>
+      <p style="text-align:center;color:var(--text2);margin-bottom:1.5rem">${currentUser.email}</p>
+      <button class="btn btn-secondary" onclick="logout()" style="margin-top:1rem">تسجيل الخروج</button>
+    `;
+    return;
+  }
+
+  if (mode === 'login') {
+    content.innerHTML = `
+      <button class="modal-close" onclick="closeAuth()">✕</button>
+      <h2>تسجيل الدخول</h2>
+      <div class="form-group"><label>البريد الإلكتروني</label><input id="loginEmail" type="email" placeholder="email@example.com"></div>
+      <div class="form-group"><label>كلمة المرور</label><input id="loginPass" type="password" placeholder="••••••••"></div>
+      <button class="btn btn-primary" onclick="doLogin()">دخول</button>
+      <div class="auth-switch">ما عندكش حساب؟ <a onclick="showAuth('register')">سجّل هنا</a></div>
+      <div style="margin-top:1rem;padding:0.75rem;background:var(--surface2);border-radius:8px;font-size:0.8rem;color:var(--text2)">
+        <strong>حساب تجريبي:</strong><br>
+        البريد: ahmed.bensalah@demo.tn<br>
+        كلمة المرور: demo1234
+      </div>
+    `;
+  } else {
+    content.innerHTML = `
+      <button class="modal-close" onclick="closeAuth()">✕</button>
+      <h2>حساب جديد</h2>
+      <div class="form-group"><label>الاسم الكامل</label><input id="regName" placeholder="الاسم الكامل"></div>
+      <div class="form-group"><label>البريد الإلكتروني</label><input id="regEmail" type="email" placeholder="email@example.com"></div>
+      <div class="form-group"><label>كلمة المرور</label><input id="regPass" type="password" placeholder="••••••••"></div>
+      <div class="form-group"><label>الدور</label>
+        <select id="regRole"><option value="player">لاعب</option><option value="academy">أكاديمية</option><option value="scout">كشّاف</option></select>
+      </div>
+      <div class="form-group"><label>المدينة</label><input id="regCity" placeholder="المدينة"></div>
+      <button class="btn btn-primary" onclick="doRegister()">تسجيل</button>
+      <div class="auth-switch">عندك حساب؟ <a onclick="showAuth('login')">سجّل دخول</a></div>
+    `;
+  }
+}
+
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPass').value;
+  try {
+    const r = await fetch(API + '/auth/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: `username=${encodeURIComponent(email)}&password=${encodeURIComponent(pass)}`
+    });
+    if (!r.ok) { alert('بيانات خاطئة'); return; }
+    const d = await r.json();
+    token = d.access_token;
+    currentUser = d.user;
+    localStorage.setItem('token', token);
+    document.getElementById('authBtn').textContent = currentUser.full_name.split(' ')[0];
+    closeAuth();
+  } catch(e) { alert('خطأ في الاتصال'); }
+}
+
+async function doRegister() {
+  const data = {
+    full_name: document.getElementById('regName').value,
+    email: document.getElementById('regEmail').value,
+    password: document.getElementById('regPass').value,
+    role: document.getElementById('regRole').value,
+    city: document.getElementById('regCity').value,
+    country: 'Tunisia'
+  };
+  try {
+    const r = await fetch(API + '/auth/register', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    });
+    if (!r.ok) { const e = await r.json(); alert(e.detail || 'خطأ'); return; }
+    const d = await r.json();
+    token = d.access_token;
+    currentUser = d.user;
+    localStorage.setItem('token', token);
+    document.getElementById('authBtn').textContent = currentUser.full_name.split(' ')[0];
+    closeAuth();
+  } catch(e) { alert('خطأ في الاتصال'); }
+}
+
+function logout() {
+  token = null; currentUser = null;
+  localStorage.removeItem('token');
+  document.getElementById('authBtn').textContent = 'تسجيل الدخول';
+  closeAuth();
+}
+
+function closeAuth() { document.getElementById('authModal').classList.add('hidden'); }
+
+function showPage(page) {
+  document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+  if (page === 'home') {
+    document.getElementById('heroSection').classList.remove('hidden');
+    event.target.classList.add('active');
+  } else {
+    document.getElementById('heroSection').classList.add('hidden');
+  }
+  if (page === 'players') event.target.classList.add('active');
+}
+
+// Check saved token
+async function checkAuth() {
+  if (!token) return;
+  try {
+    const r = await fetch(API + '/auth/me', { headers: { 'Authorization': 'Bearer ' + token }});
+    if (r.ok) {
+      currentUser = await r.json();
+      document.getElementById('authBtn').textContent = currentUser.full_name.split(' ')[0];
+    } else { localStorage.removeItem('token'); token = null; }
+  } catch(e) {}
+}
+
+// Init
+loadStats();
+loadPlayers();
+checkAuth();
+</script>
+</body>
+</html>
